@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cozy Coffee Mood Tracker</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: #f3e9dd;
+      height: 100vh;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 16px;
+    }
+
+    /* Corner app container */
+    .corner-app {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      width: 360px;
+      max-height: 90vh;
+      background: #fff7ef;
+      border-radius: 18px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 2px solid #d1a37a;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #c58b5b, #8b5a2b);
+      color: #fff7ef;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .app-subtitle {
+      font-size: 11px;
+      opacity: 0.9;
+    }
+
+    .time-display {
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(0, 0, 0, 0.18);
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+
+    .content {
+      padding: 14px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.25s ease-out;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .welcome-quote {
+      font-size: 14px;
+      line-height: 1.4;
+      color: #5b4636;
+      margin-bottom: 16px;
+    }
+
+    .welcome-quote span {
+      font-style: italic;
+    }
+
+    .cat-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 10px auto 0;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 8px 14px;
+      background: #ffe3c4;
+      border: 1px solid #d1a37a;
+      gap: 8px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.1s ease;
+    }
+
+    .cat-button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+      background: #ffdab0;
+    }
+
+    .cat-emoji {
+      font-size: 22px;
+    }
+
+    .cat-text {
+      font-size: 13px;
+      color: #5b4636;
+      font-weight: 600;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #5b4636;
+      margin-bottom: 10px;
+    }
+
+    .coffee-levels {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .coffee-btn {
+      border-radius: 10px;
+      border: 1px solid #d1a37a;
+      padding: 6px 4px;
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+      color: #5b4636;
+      transition: background 0.1s ease, transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .coffee-btn span.emoji {
+      font-size: 18px;
+    }
+
+    .coffee-btn.selected {
+      background: #ffe3c4;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .coffee-description {
+      font-size: 12px;
+      color: #7a5a3a;
+      margin-bottom: 10px;
+      min-height: 32px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      resize: vertical;
+      border-radius: 10px;
+      border: 1px solid #d1a37a;
+      padding: 8px;
+      font-size: 13px;
+      background: #fffaf4;
+      color: #4a3a2a;
+      outline: none;
+    }
+
+    textarea:focus {
+      border-color: #c58b5b;
+      box-shadow: 0 0 0 2px rgba(197, 139, 91, 0.25);
+    }
+
+    .button-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      border-radius: 999px;
+      border: none;
+      padding: 7px 14px;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-primary {
+      background: #c58b5b;
+      color: #fff7ef;
+    }
+
+    .btn-primary:hover {
+      background: #b27645;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: #7a5a3a;
+    }
+
+    .btn-ghost:hover {
+      background: #f3e0cf;
+    }
+
+    .month-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .month-nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .month-arrow {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: none;
+      background: #ffe3c4;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: #5b4636;
+    }
+
+    .month-arrow:hover {
+      background: #ffdab0;
+    }
+
+    .month-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #5b4636;
+    }
+
+    .month-year {
+      font-size: 11px;
+      color: #8b6a4a;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .weekday {
+      font-size: 10px;
+      text-align: center;
+      color: #a07a57;
+      font-weight: 600;
+    }
+
+    .day-cell {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 8px;
+      background: #fffaf4;
+      border: 1px solid #f0d6b7;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      color: #5b4636;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .day-number {
+      font-weight: 600;
+    }
+
+    .day-mood {
+      font-size: 14px;
+    }
+
+    .day-cell.today {
+      border-color: #c58b5b;
+      box-shadow: 0 0 0 2px rgba(197, 139, 91, 0.25);
+    }
+
+    .day-cell.has-entry {
+      background: #ffeede;
+    }
+
+    .day-cell.empty {
+      background: transparent;
+      border: none;
+    }
+
+    .small-note {
+      font-size: 10px;
+      color: #8b6a4a;
+      margin-top: 6px;
+    }
+
+    .tagline {
+      font-size: 10px;
+      text-align: center;
+      color: #b08a65;
+      margin-top: 4px;
+    }
+
+    /* Scrollbar styling (optional) */
+    .content::-webkit-scrollbar {
+      width: 6px;
+    }
+    .content::-webkit-scrollbar-track {
+      background: #f3e9dd;
+    }
+    .content::-webkit-scrollbar-thumb {
+      background: #d1a37a;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body>
+  <div class="corner-app">
+    <div class="header">
+      <div class="header-left">
+        <div class="app-title">Cozy Coffee Mood</div>
+        <div class="app-subtitle">A tiny corner diary for your feelings ☕</div>
+      </div>
+      <div class="time-display" id="timeDisplay">--:--</div>
+    </div>
+
+    <div class="content">
+      <!-- Screen 1: Welcome -->
+      <div class="screen active" id="screenWelcome">
+        <div class="section-title">Welcome back, friend ☕</div>
+        <p class="welcome-quote" id="welcomeQuote">
+          <span>"Even the smallest sip can warm the coldest day."</span><br />
+          Let today be a gentle moment with yourself.
+        </p>
+        <div class="cat-button" id="toMoodScreen">
+          <span class="cat-emoji">🐱</span>
+          <span class="cat-text">Next: choose today’s coffee mood</span>
+        </div>
+        <p class="tagline">Tap the cozy cat to begin your daily check‑in.</p>
+      </div>
+
+      <!-- Screen 2: Coffee mood selection -->
+      <div class="screen" id="screenMood">
+        <div class="section-title">How brewed are you today?</div>
+        <p class="coffee-description" id="coffeeDescription">
+          Tap a cup that feels like your energy today.
+        </p>
+        <div class="coffee-levels" id="coffeeLevels">
+          <!-- 5 mood buttons -->
+          <button class="coffee-btn" data-level="1">
+            <span class="emoji">🫖</span>
+            <span>Decaf calm</span>
+          </button>
+          <button class="coffee-btn" data-level="2">
+            <span class="emoji">☕</span>
+            <span>Soft & slow</span>
+          </button>
+          <button class="coffee-btn" data-level="3">
+            <span class="emoji">🧋</span>
+            <span>Steady brew</span>
+          </button>
+          <button class="coffee-btn" data-level="4">
+            <span class="emoji">⚡</span>
+            <span>Extra shot</span>
+          </button>
+          <button class="coffee-btn" data-level="5">
+            <span class="emoji">🔥</span>
+            <span>Over‑caffeinated</span>
+          </button>
+        </div>
+        <div class="button-row">
+          <button class="btn btn-ghost" id="backToWelcome">Back</button>
+          <button class="btn btn-primary" id="toDiaryScreen">
+            Next <span>✍️</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Screen 3: Diary entry -->
+      <div class="screen" id="screenDiary">
+        <div class="section-title">Today’s little pour‑out</div>
+        <p class="coffee-description" id="selectedMoodLabel">
+          Mood: (choose a coffee first)
+        </p>
+        <textarea id="diaryText" placeholder="Write how you’re feeling today..."></textarea>
+        <div class="button-row">
+          <button class="btn btn-ghost" id="backToMood">Back</button>
+          <button class="btn btn-primary" id="saveEntry">
+            Save & view month <span>📅</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Screen 4: Monthly overview -->
+      <div class="screen" id="screenMonth">
+        <div class="month-header">
+          <div>
+            <div class="month-label" id="monthLabel">Month</div>
+            <div class="month-year" id="monthYear">Year</div>
+          </div>
+          <div class="month-nav">
+            <button class="month-arrow" id="prevMonth">‹</button>
+            <button class="month-arrow" id="nextMonth">›</button>
+          </div>
+        </div>
+        <div class="calendar-grid" id="calendarGrid">
+          <!-- Weekday labels + days injected by JS -->
+        </div>
+        <p class="small-note">
+          Tap the cat tomorrow to add a new sip of your story. Entries stay here all year.
+        </p>
+        <div class="button-row">
+          <button class="btn btn-ghost" id="backToToday">Today</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Time display ----------
+    function updateTime() {
+      const timeEl = document.getElementById("timeDisplay");
+      const now = new Date();
+      const options = { hour: "2-digit", minute: "2-digit" };
+      timeEl.textContent = now.toLocaleTimeString([], options);
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // ---------- Cozy quotes ----------
+    const quotes = [
+      '"Even the smallest sip can warm the coldest day."',
+      '"You are allowed to be a slow brew in a fast world."',
+      '"Some days are espresso, some days are herbal tea—both are valid."',
+      '"Your feelings are a cup you don’t have to finish in one sitting."',
+      '"Refills are welcome. So are rest days."'
+    ];
+    function setRandomQuote() {
+      const q = quotes[Math.floor(Math.random() * quotes.length)];
+      const quoteEl = document.getElementById("welcomeQuote");
+      quoteEl.innerHTML =
+        "<span>" + q + "</span><br />Take a breath. This moment is just for you.";
+    }
+    setRandomQuote();
+
+    // ---------- Screen navigation ----------
+    const screens = {
+      welcome: document.getElementById("screenWelcome"),
+      mood: document.getElementById("screenMood"),
+      diary: document.getElementById("screenDiary"),
+      month: document.getElementById("screenMonth")
+    };
+
+    function showScreen(name) {
+      Object.values(screens).forEach((s) => s.classList.remove("active"));
+      screens[name].classList.add("active");
+    }
+
+    document.getElementById("toMoodScreen").addEventListener("click", () => {
+      showScreen("mood");
+    });
+
+    document.getElementById("backToWelcome").addEventListener("click", () => {
+      showScreen("welcome");
+    });
+
+    document.getElementById("backToMood").addEventListener("click", () => {
+      showScreen("mood");
+    });
+
+    document.getElementById("backToToday").addEventListener("click", () => {
+      const today = new Date();
+      currentMonth = today.getMonth();
+      currentYear = today.getFullYear();
+      renderMonth();
+      showScreen("welcome");
+    });
+
+    // ---------- Mood selection ----------
+    const coffeeDescriptions = {
+      1: "🫖 Very gentle today. Low energy, soft, maybe a little tired or tender.",
+      2: "☕ Calm and slow. You’re moving, but in a cozy, unhurried way.",
+      3: "🧋 Steady and balanced. Enough energy to get through, not too much, not too little.",
+      4: "⚡ Buzzing. Motivated, energetic, maybe a bit wired.",
+      5: "🔥 Over‑caffeinated. Overwhelmed, anxious, or running on fumes."
+    };
+
+    let selectedMood = null;
+
+    const coffeeButtons = document.querySelectorAll(".coffee-btn");
+    const coffeeDescriptionEl = document.getElementById("coffeeDescription");
+    const selectedMoodLabelEl = document.getElementById("selectedMoodLabel");
+
+    coffeeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        coffeeButtons.forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
+        selectedMood = parseInt(btn.dataset.level, 10);
+        coffeeDescriptionEl.textContent = coffeeDescriptions[selectedMood];
+        selectedMoodLabelEl.textContent =
+          "Mood: " + coffeeDescriptions[selectedMood];
+      });
+    });
+
+    document.getElementById("toDiaryScreen").addEventListener("click", () => {
+      if (!selectedMood) {
+        alert("Pick a coffee mood first ☕");
+        return;
+      }
+      showScreen("diary");
+    });
+
+    // ---------- Storage helpers ----------
+    const STORAGE_KEY = "cozyCoffeeMoodEntries";
+
+    function loadEntries() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return {};
+        return JSON.parse(raw);
+      } catch (e) {
+        console.error("Error loading entries", e);
+        return {};
+      }
+    }
+
+    function saveEntries(entries) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    }
+
+    // entries structure:
+    // { "2026-06-11": { mood: 3, text: "..." }, ... }
+
+    function getDateKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    // ---------- Save entry ----------
+    document.getElementById("saveEntry").addEventListener("click", () => {
+      const text = document.getElementById("diaryText").value.trim();
+      const today = new Date();
+      const key = getDateKey(today);
+      const entries = loadEntries();
+      entries[key] = {
+        mood: selectedMood,
+        text,
+        timestamp: new Date().toISOString()
+      };
+      saveEntries(entries);
+      // Clear diary text for next time
+      document.getElementById("diaryText").value = "";
+      // Go to month view
+      currentMonth = today.getMonth();
+      currentYear = today.getFullYear();
+      renderMonth();
+      showScreen("month");
+    });
+
+    // ---------- Month overview ----------
+    const monthLabelEl = document.getElementById("monthLabel");
+    const monthYearEl = document.getElementById("monthYear");
+    const calendarGridEl = document.getElementById("calendarGrid");
+
+    const weekdayNames = ["S", "M", "T", "W", "T", "F", "S"];
+
+    let currentMonth = new Date().getMonth(); // 0-11
+    let currentYear = new Date().getFullYear();
+
+    function renderMonth() {
+      calendarGridEl.innerHTML = "";
+
+      // Weekday headers
+      weekdayNames.forEach((day) => {
+        const wd = document.createElement("div");
+        wd.className = "weekday";
+        wd.textContent = day;
+        calendarGridEl.appendChild(wd);
+      });
+
+      const firstDay = new Date(currentYear, currentMonth, 1);
+      const startingWeekday = firstDay.getDay(); // 0-6
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+      const today = new Date();
+      const todayKey = getDateKey(today);
+      const entries = loadEntries();
+
+      const monthName = firstDay.toLocaleString("default", { month: "long" });
+      monthLabelEl.textContent = monthName;
+      monthYearEl.textContent = currentYear;
+
+      // Empty cells before first day
+      for (let i = 0; i < startingWeekday; i++) {
+        const empty = document.createElement("div");
+        empty.className = "day-cell empty";
+        calendarGridEl.appendChild(empty);
+      }
+
+      // Day cells
+      for (let day = 1; day <= daysInMonth; day++) {
+        const date = new Date(currentYear, currentMonth, day);
+        const key = getDateKey(date);
+        const entry = entries[key];
+
+        const cell = document.createElement("div");
+        cell.className = "day-cell";
+
+        if (key === todayKey) {
+          cell.classList.add("today");
+        }
+        if (entry) {
+          cell.classList.add("has-entry");
+        }
+
+        const num = document.createElement("div");
+        num.className = "day-number";
+        num.textContent = day;
+
+        const mood = document.createElement("div");
+        mood.className = "day-mood";
+        if (entry) {
+          const moodEmojiMap = {
+            1: "🫖",
+            2: "☕",
+            3: "🧋",
+            4: "⚡",
+            5: "🔥"
+          };
+          mood.textContent = moodEmojiMap[entry.mood] || "•";
+        } else {
+          mood.textContent = "";
+        }
+
+        cell.appendChild(num);
+        cell.appendChild(mood);
+
+        // Optional: click to view entry text in alert
+        if (entry) {
+          cell.style.cursor = "pointer";
+          cell.title = "Click to peek at your note";
+          cell.addEventListener("click", () => {
+            alert(
+              `${key}\nMood: ${coffeeDescriptions[entry.mood]}\n\nEntry:\n${
+                entry.text || "(no text)"
+              }`
+            );
+          });
+        }
+
+        calendarGridEl.appendChild(cell);
+      }
+    }
+
+    document.getElementById("prevMonth").addEventListener("click", () => {
+      currentMonth--;
+      if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+      }
+      renderMonth();
+    });
+
+    document.getElementById("nextMonth").addEventListener("click", () => {
+      currentMonth++;
+      if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+      }
+      renderMonth();
+    });
+
+    // Initial month render (for when you go there first time)
+    renderMonth();
+  </script>
+</body>
+</html>
